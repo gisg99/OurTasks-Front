@@ -1,0 +1,346 @@
+/* Agenda: calendario del mes, mapa de horas y panel de reunión. */
+
+.agenda-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-bottom: 18px;
+}
+.agenda-bar h2 {
+  flex: 1;
+  min-width: 200px;
+}
+.agenda-bar h2 small {
+  display: inline-block;
+  margin-left: 6px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.agenda-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.agenda-nav .icon-btn {
+  width: 38px;
+  height: 38px;
+}
+
+/* ── Mes ─────────────────────────────────────────────────────────────── */
+.agenda-month {
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.agenda-weekdays,
+.agenda-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.agenda-weekdays span {
+  padding: 12px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.agenda-days {
+  gap: 1px;
+  padding-top: 1px;
+  background: var(--line);
+}
+.agenda-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 124px;
+  padding: 6px;
+  background: var(--surface);
+}
+.agenda-day.outside {
+  background: var(--surface-2);
+}
+.agenda-day.outside .agenda-day-number {
+  color: var(--text-3);
+}
+/* El botón del día cubre toda la celda; las reuniones van encima. */
+.agenda-day-open {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.agenda-day-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.agenda-day-open:hover::after {
+  background: rgba(128, 128, 140, 0.1);
+}
+.agenda-day-open:focus-visible {
+  outline: none;
+}
+.agenda-day-open:focus-visible::after {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.agenda-day-number {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 600;
+}
+.agenda-day.today .agenda-day-number {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.agenda-chip {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.agenda-chip:hover,
+.agenda-block:hover {
+  filter: brightness(0.96);
+}
+.agenda-chip-time {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.agenda-more {
+  padding-left: 8px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.agenda-dots {
+  display: none;
+}
+
+/* ── Día: mapa de horas ──────────────────────────────────────────────── */
+.agenda-timeline {
+  --hour: 60px; /* = HOUR_PX en DayView.jsx */
+  --gutter: 84px;
+  height: calc(100vh - 290px);
+  min-height: 420px;
+  overflow-y: auto;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.agenda-hours {
+  position: relative;
+}
+.agenda-hour {
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
+  height: var(--hour);
+}
+.agenda-hour-label {
+  padding: 6px 12px 0 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--text-2);
+}
+.agenda-slot {
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: none;
+  cursor: pointer;
+}
+.agenda-slot:hover {
+  background: var(--surface-2);
+}
+.agenda-slot:focus-visible {
+  outline-offset: -3px;
+}
+.agenda-blocks {
+  position: absolute;
+  inset: 0 6px 0 calc(var(--gutter) + 5px);
+  pointer-events: none;
+}
+.agenda-block {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  overflow: hidden;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.agenda-block strong,
+.agenda-block-time {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.agenda-block-time {
+  font-size: 12px;
+  font-weight: 400;
+}
+.agenda-block .avatar-stack {
+  margin-top: 6px;
+}
+.agenda-block.short {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+/* Si no caben ambos, se recorta la hora antes que el título. */
+.agenda-block.short .agenda-block-time {
+  flex-shrink: 1000;
+}
+.agenda-now {
+  position: absolute;
+  left: -5px;
+  right: -6px;
+  height: 2px;
+  background: var(--danger);
+}
+.agenda-now::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+/* ── Formulario y panel ──────────────────────────────────────────────── */
+.meeting-when {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 12px;
+}
+.meeting-when .input {
+  padding: 0 12px;
+}
+.meeting-edit {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.meeting-title {
+  font-size: 24px;
+  overflow-wrap: anywhere;
+}
+.meeting-facts {
+  display: grid;
+  gap: 8px;
+}
+.meeting-facts span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.meeting-join {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.meeting-join .muted {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meeting-project {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  text-decoration: none;
+}
+.meeting-project:hover {
+  text-decoration: underline;
+}
+.meeting-reason {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+:root[data-theme='gta6'] input[type='time']::-webkit-calendar-picker-indicator {
+  filter: invert(1) opacity(0.65);
+}
+
+@media (max-width: 720px) {
+  .agenda-bar h2 {
+    order: -1;
+    flex-basis: 100%;
+  }
+  .agenda-bar .segmented {
+    margin-left: auto;
+  }
+  .agenda-weekdays span {
+    padding: 10px 0;
+    text-align: center;
+  }
+  /* En celular no cabe texto en la celda: un punto por reunión. */
+  .agenda-day {
+    align-items: center;
+    min-height: 62px;
+    padding: 5px 2px;
+  }
+  .agenda-day-open {
+    align-self: center;
+  }
+  .agenda-chip,
+  .agenda-more {
+    display: none;
+  }
+  .agenda-dots {
+    display: flex;
+    gap: 3px;
+  }
+  .agenda-dots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+  .agenda-timeline {
+    --gutter: 66px;
+    height: calc(100vh - 380px);
+  }
+  .agenda-hour-label {
+    padding-right: 8px;
+    font-size: 11px;
+  }
+  .meeting-when {
+    grid-template-columns: 1fr 1fr;
+  }
+  .meeting-when .field:first-child {
+    grid-column: 1 / -1;
+  }
+}

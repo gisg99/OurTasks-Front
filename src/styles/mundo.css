@@ -1,0 +1,607 @@
+/* Oficina Virtual — Fase 1: creador de personaje. */
+
+.oficina-creator {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .oficina-creator {
+    grid-template-columns: 1fr;
+  }
+}
+
+.oficina-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 24px;
+  min-height: 360px;
+  position: sticky;
+  top: 12px;
+  background:
+    radial-gradient(120% 70% at 50% 100%, color-mix(in srgb, var(--yellow) 18%, var(--surface)) 0%, var(--surface) 60%);
+}
+
+.oficina-enter {
+  width: 100%;
+  justify-content: center;
+}
+
+.char-sprite {
+  filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.18));
+}
+
+.oficina-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.oficina-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.oficina-panel-head h2 {
+  margin: 0 0 2px;
+}
+
+.oficina-slot h3 {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+}
+
+.oficina-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.oficina-opt {
+  width: 60px;
+  height: 68px;
+  padding: 4px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: border-color 0.12s, transform 0.12s;
+}
+
+.oficina-opt:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
+}
+
+.oficina-opt.active {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--yellow) 60%, transparent);
+}
+
+.oficina-opt img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.oficina-opt-none {
+  font-size: 1.4rem;
+  color: var(--text-3);
+}
+
+.oficina-swatch {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.oficina-swatch:hover {
+  transform: translateY(-2px);
+}
+
+.oficina-swatch.active {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--yellow) 60%, transparent);
+}
+
+.oficina-swatch-custom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  color: var(--text-3);
+  font-size: 1.2rem;
+  line-height: 1;
+  overflow: hidden;
+}
+
+/* El input de color nativo cubre el botón pero invisible: solo abre el picker. */
+.oficina-swatch-custom input[type='color'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.oficina-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+/* ── Oficina Virtual — Fase 2: mundo 2D ───────────────────────────────── */
+
+.mundo {
+  display: grid;
+  grid-template-columns: 1fr minmax(240px, 320px);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .mundo {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mundo-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1536 / 1024;
+  background-size: cover;
+  background-position: center;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--line);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+
+.mundo-hint {
+  margin: 8px 2px 0;
+  font-size: 0.85rem;
+}
+
+.mundo-status {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5000;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 80%, transparent);
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+.mundo-avatar {
+  position: absolute;
+  transform: translate(-50%, -92%);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  will-change: left, top;
+}
+
+.mundo-avatar .char-sprite {
+  filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.3));
+}
+
+.mundo-name {
+  margin-top: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.mundo-bubble {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translate(-50%, -4px);
+  max-width: 180px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  color: var(--ink);
+  font-size: 0.8rem;
+  line-height: 1.25;
+  white-space: pre-wrap;
+  word-break: break-word;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+}
+
+.mundo-bubble::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: #fff;
+}
+
+/* Panel lateral: chat */
+.mundo-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto; /* todo el sidebar scrollea como una sola columna */
+}
+
+.mundo-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mundo-side-head h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.mundo-chat-log {
+  flex: 0 0 auto;
+  min-height: 110px;
+  max-height: 38vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+}
+.mundo-side-head,
+.mundo-chat-form { flex: 0 0 auto; }
+
+.mundo-chat-empty {
+  margin: auto;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.mundo-chat-msg {
+  font-size: 0.86rem;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.mundo-chat-name {
+  font-weight: 700;
+  margin-right: 6px;
+  color: color-mix(in srgb, var(--ink) 70%, var(--line));
+}
+
+.mundo-chat-msg.me .mundo-chat-name {
+  color: color-mix(in srgb, var(--yellow) 70%, var(--ink));
+}
+
+.mundo-chat-form {
+  display: flex;
+  gap: 8px;
+}
+
+.mundo-chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.mundo-chat-form input:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+
+/* ── Fase 3: decoración ───────────────────────────────────────────────── */
+
+.mundo-decor {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.mundo-decor img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.mundo-decor.editable {
+  pointer-events: auto;
+  cursor: grab;
+  outline: 2px dashed color-mix(in srgb, var(--yellow) 80%, var(--ink));
+  outline-offset: 2px;
+  border-radius: 4px;
+  touch-action: none;
+}
+
+.mundo-decor.editable:active {
+  cursor: grabbing;
+}
+
+.mundo-decor-tools {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -115%);
+  display: flex;
+  gap: 4px;
+  pointer-events: auto;
+}
+
+.mundo-decor-tools button {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.mundo-decor-tools button:hover {
+  background: var(--surface);
+}
+
+/* Panel de decoración (debajo del chat) */
+.mundo-decor-panel {
+  border-top: 1.5px solid var(--line);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.mundo-decor-toggle {
+  width: 100%;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+/* Contenedor del contenido de decorar: fluye en el scroll del sidebar. */
+.mundo-decor-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mundo-decor-palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 8px;
+}
+
+.mundo-decor-opt {
+  aspect-ratio: 1;
+  padding: 4px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.12s, transform 0.12s;
+}
+
+.mundo-decor-opt:hover {
+  transform: translateY(-2px);
+  border-color: var(--ink);
+}
+
+.mundo-decor-opt img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* ── Librería de assets subidos ───────────────────────────────────────── */
+
+.mundo-decor-opt.uploaded { position: relative; padding: 0; overflow: visible; }
+.mundo-decor-opt-add {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  padding: 4px; border: 0; background: transparent; cursor: pointer; border-radius: inherit;
+}
+.mundo-decor-opt-add img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.mundo-decor-del {
+  position: absolute; top: -6px; right: -6px;
+  width: 18px; height: 18px; display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--line); border-radius: 50%;
+  background: #fff; color: var(--danger, #c0392b); cursor: pointer; padding: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.mundo-decor-del:hover { background: var(--danger, #c0392b); color: #fff; }
+
+.mundo-up-open { width: 100%; justify-content: center; }
+
+.mundo-up {
+  display: flex; flex-direction: column; gap: 8px;
+  border: 1.5px solid var(--line); border-radius: var(--radius-md);
+  padding: 10px; background: var(--surface);
+}
+
+/* Popup centrado para subir un mueble (evita el desbordamiento del panel) */
+.mundo-modal-backdrop {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.5);
+}
+.mundo-up-modal {
+  width: 340px; max-width: 100%;
+  max-height: 90vh; overflow-y: auto;
+  background: var(--bg, #fff);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+}
+.mundo-up-head { display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 0.9rem; }
+.mundo-up-x { border: 0; background: transparent; cursor: pointer; color: var(--muted); display: flex; padding: 2px; }
+.mundo-up-x:hover { color: var(--ink); }
+
+.mundo-up-file {
+  display: block; text-align: center; cursor: pointer;
+  border: 1.5px dashed var(--line); border-radius: var(--radius-md);
+  padding: 10px; font-size: 0.85rem; color: var(--muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mundo-up-file:hover { border-color: var(--ink); color: var(--ink); }
+.mundo-up-file input { display: none; }
+
+.mundo-up-preview {
+  display: flex; align-items: flex-end; justify-content: center; gap: 14px;
+  height: 230px; padding: 8px 8px 0;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  overflow: hidden;
+}
+.mundo-up-ref { opacity: 0.55; object-fit: contain; align-self: flex-end; }
+.mundo-up-item { object-fit: contain; align-self: flex-end; }
+
+.mundo-up input[type='range'] { width: 100%; accent-color: var(--ink); }
+.mundo-up-label {
+  width: 100%; padding: 7px 10px;
+  border: 1.5px solid var(--line); border-radius: var(--radius-md); font-size: 0.9rem;
+}
+.mundo-up-err { color: var(--danger, #c0392b); font-size: 0.82rem; margin: 0; }
+
+/* ── Tabla de capas (mis objetos colocados) ───────────────────────────── */
+
+.mundo-layers { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; }
+.mundo-layers-title { font-weight: 600; font-size: 0.85rem; color: var(--muted); }
+.mundo-layers-list {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 4px;
+  max-height: 190px; overflow-y: auto;
+}
+.mundo-layer {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 6px;
+  border: 1.5px solid var(--line); border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.mundo-layer-thumb {
+  width: 26px; height: 26px; flex: 0 0 auto;
+  object-fit: contain;
+}
+.mundo-layer-name {
+  flex: 1 1 auto; min-width: 0;
+  font-size: 0.82rem;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mundo-layer button {
+  flex: 0 0 auto;
+  width: 24px; height: 24px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--line); border-radius: 6px;
+  background: #fff; color: var(--ink); cursor: pointer; padding: 0;
+}
+.mundo-layer button:hover:not(:disabled) { background: var(--surface); }
+.mundo-layer button:disabled { opacity: 0.35; cursor: default; }
+.mundo-layer .mundo-layer-del { color: var(--danger, #c0392b); }
+.mundo-layer .mundo-layer-del:hover { background: var(--danger, #c0392b); color: #fff; }
+
+.mundo-decor-full { font-size: 0.82rem; margin: 0; }
+.mundo-decor-opt:disabled, .mundo-decor-opt-add:disabled { opacity: 0.4; cursor: default; }
+.mundo-decor-opt:disabled:hover, .mundo-decor-opt-add:disabled:hover { transform: none; border-color: var(--line); }
+
+/* ── Estado del nombre (online) ───────────────────────────────────────── */
+.mundo-name-dot {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: #22c55e; margin-right: 4px; vertical-align: middle;
+  box-shadow: 0 0 5px #22c55e;
+}
+.mundo-name-dot.ghost { background: #9ca3af; box-shadow: none; }
+
+/* ── Fantasmas (usuarios offline) ─────────────────────────────────────── */
+.mundo-ghost-sprite {
+  filter: saturate(0.45) brightness(1.15) sepia(0.45) hue-rotate(172deg);
+  opacity: 0.5;
+  animation: ghost-float 3.2s ease-in-out infinite;
+}
+@keyframes ghost-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-7px); }
+}
+.mundo-ghost-name {
+  background: rgba(70, 100, 150, 0.82);
+  color: #eaf2ff;
+  text-align: center;
+}
+.mundo-ghost-ago {
+  display: block; font-size: 0.72em; font-weight: 400; opacity: 0.85;
+}
+
+/* ── Loader "Cargando mundo" ──────────────────────────────────────────── */
+.mundo-loader {
+  position: absolute; inset: 0; z-index: 900;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  background: radial-gradient(circle at 50% 38%, rgba(32, 34, 56, 0.86), rgba(14, 15, 24, 0.96));
+  color: #fff;
+}
+.mundo-loader-ring {
+  width: 56px; height: 56px; border-radius: 50%;
+  border: 5px solid rgba(255, 255, 255, 0.18); border-top-color: #fff;
+  animation: mundo-spin 0.9s linear infinite;
+}
+@keyframes mundo-spin { to { transform: rotate(360deg); } }
+.mundo-loader p {
+  margin: 0; font-weight: 600; letter-spacing: 0.02em;
+  animation: mundo-pulse 1.4s ease-in-out infinite;
+}
+@keyframes mundo-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+/* Preview del color del nombre en el creador */
+.oficina-name-preview { margin: 2px 0 0; font-weight: 700; }

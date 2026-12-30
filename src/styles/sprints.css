@@ -1,0 +1,122 @@
+/* Sprints: dashboard, tarjetas, formulario y detalle. */
+
+.sprints-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+
+.sprint-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sprint-card {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  box-shadow: inset 0 0 0 1.5px rgba(18, 18, 18, 0.06);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.sprint-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+.sprint-card h3 {
+  color: inherit;
+  font-size: 17px;
+  line-height: 1.25;
+}
+.sprint-card .meta {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.sprint-card .progress {
+  margin-top: 4px;
+}
+.sprint-card.is-archived {
+  opacity: 0.7;
+}
+.sprint-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+/* La clave a la izquierda; fase (vista Cards) y fecha juntas a la derecha. */
+.sprint-card-top > .pill.dark {
+  margin-right: auto;
+}
+.sprint-card-owner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.sprint-card-members {
+  margin-left: auto;
+}
+
+/* Etiqueta de origen (Proyecto / Sprint) en vistas que los mezclan, p. ej. Mis tareas. */
+.pill.kind-tag {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+.pill.kind-project {
+  background: var(--cyan);
+}
+.pill.kind-sprint {
+  background: var(--lilac);
+}
+
+/* Formulario: lista de tareas iniciales */
+.sprint-task-row {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+.sprint-task-row .num {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  text-align: right;
+}
+
+/* Detalle */
+.sprint-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 6px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+.sprint-meta-row .who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+@media (max-width: 720px) {
+  .sprints-head {
+    justify-content: stretch;
+    width: 100%;
+  }
+}
